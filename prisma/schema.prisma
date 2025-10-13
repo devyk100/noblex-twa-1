@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model EventOrganizer {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  verified      Boolean   @default(false)
+  onboarded     Boolean   @default(false)
+  name          String?
+  profilePic    String?
+  aboutInfo     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  events        Event[]
+  documents     Document[]
+}
+
+model Document {
+  id          String          @id @default(cuid())
+  url         String
+  organizerId String
+  organizer   EventOrganizer  @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime        @default(now())
+}
+
+model Student {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String?
+  profilePic        String?
+  studentEmail      String?   @unique
+  studentEmailVerified Boolean @default(false)
+  onboarded         Boolean   @default(false)
+  gender            String?
+  branch            String?
+  section           String?
+  yearOfGraduation  Int?
+  degree            String?
+  interests         String?
+  dob               DateTime?
+  emailVerified     DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  eventInteractions EventInteraction[]
+  eventAttendances  EventAttendance[]
+  accounts          Account[]
+  sessions          Session[]
+}
+
+model Event {
+  id              String          @id @default(cuid())
+  name            String
+  subheading      String
+  bannerImg       String
+  activationCode  String
+  moreInfo        String
+  registerUrl     String
+  venue           String
+  startTimestamp  DateTime
+  endTimestamp    DateTime
+  verified        Boolean         @default(false)
+  organizerId     String
+  organizer       EventOrganizer  @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  interactions    EventInteraction[]
+  attendances     EventAttendance[]
+}
+
+model EventInteraction {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  swipeType   String   // "right" or "left"
+  rating      Int?     // 1-5 stars, only for right swipes
+  createdAt   DateTime @default(now())
+
+  @@unique([studentId, eventId])
+}
+
+model EventAttendance {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  markedAt    DateTime @default(now())
+
+  @@unique([studentId, eventId])
+}
+
+model VerificationToken {
+  id         String   @id @default(cuid())
+  email      String
+  token      String   @unique
+  expires    DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([email, token])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              Student @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         Student  @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
