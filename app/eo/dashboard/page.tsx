@@ -4,9 +4,16 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import { toast } from 'sonner'
+import { motion, AnimatePresence } from 'framer-motion'
 import { ThemeToggle } from '@/components/theme-toggle'
 import AnalyticsDetailSheet from '@/components/analytics-detail-sheet'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Alert } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { LoadingSpinner, LoadingDots, LoadingOverlay } from '@/components/ui/loading'
+import { FadeIn, SlideIn, StaggerContainer, StaggerItem } from '@/components/ui/page-transitions'
 
 type Tab = 'create' | 'analytics' | 'more'
 
@@ -203,17 +210,37 @@ export default function EODashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <Skeleton className="h-10 w-48" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-          </div>
-          <Skeleton className="h-64 w-full" />
-          <Skeleton className="h-32 w-full" />
-        </div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col items-center space-y-6"
+        >
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+          >
+            <LoadingSpinner size="xl" color="primary" />
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="flex flex-col items-center space-y-2"
+          >
+            <LoadingDots size="lg" color="primary" />
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="text-gray-600 dark:text-gray-300 text-sm font-medium"
+            >
+              Loading your dashboard...
+            </motion.p>
+          </motion.div>
+        </motion.div>
       </div>
     )
   }
@@ -222,260 +249,362 @@ export default function EODashboard() {
     switch (activeTab) {
       case 'create':
         return (
-          <div className="max-w-3xl mx-auto">
-            <form onSubmit={handleSubmit} className="space-y-6 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Event Name *
-                </label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
-                  required
-                />
-              </div>
+          <FadeIn>
+            <div className="max-w-3xl mx-auto">
+              <Card className="p-6">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                  className="mb-6"
+                >
+                  <h2 className="text-2xl font-bold gradient-text mb-2">Create New Event</h2>
+                  <p className="text-gray-600 dark:text-gray-400">Fill in the details to create an amazing event</p>
+                </motion.div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Subheading *
-                </label>
-                <input
-                  type="text"
-                  value={formData.subheading}
-                  onChange={(e) => setFormData({ ...formData, subheading: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
-                  required
-                />
-              </div>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <StaggerContainer>
+                    <StaggerItem>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Event Name *
+                        </label>
+                        <Input
+                          type="text"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          placeholder="Enter event name"
+                          required
+                        />
+                      </div>
+                    </StaggerItem>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Banner Image *
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
-                  required
-                />
-                {bannerImg && (
-                  <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                    Selected: {bannerImg.name}
-                  </div>
-                )}
-              </div>
+                    <StaggerItem>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Subheading *
+                        </label>
+                        <Input
+                          type="text"
+                          value={formData.subheading}
+                          onChange={(e) => setFormData({ ...formData, subheading: e.target.value })}
+                          placeholder="Brief description"
+                          required
+                        />
+                      </div>
+                    </StaggerItem>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Activation Code *
-                </label>
-                <input
-                  type="text"
-                  value={formData.activationCode}
-                  onChange={(e) => setFormData({ ...formData, activationCode: e.target.value })}
-                  placeholder="Code for attendance marking"
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
-                  required
-                />
-              </div>
+                    <StaggerItem>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Banner Image *
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleFileChange}
+                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                          required
+                        />
+                        {bannerImg && (
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="mt-2 text-sm text-green-600 dark:text-green-400"
+                          >
+                            ✓ Selected: {bannerImg.name}
+                          </motion.div>
+                        )}
+                      </div>
+                    </StaggerItem>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  More Info *
-                </label>
-                <textarea
-                  value={formData.moreInfo}
-                  onChange={(e) => setFormData({ ...formData, moreInfo: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
-                  rows={4}
-                  placeholder="Detailed description of the event..."
-                  required
-                />
-              </div>
+                    <StaggerItem>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Activation Code *
+                        </label>
+                        <Input
+                          type="text"
+                          value={formData.activationCode}
+                          onChange={(e) => setFormData({ ...formData, activationCode: e.target.value })}
+                          placeholder="Code for attendance marking"
+                          required
+                        />
+                      </div>
+                    </StaggerItem>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Registration URL *
-                </label>
-                <input
-                  type="url"
-                  value={formData.registerUrl}
-                  onChange={(e) => setFormData({ ...formData, registerUrl: e.target.value })}
-                  placeholder="https://..."
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
-                  required
-                />
-              </div>
+                    <StaggerItem>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          More Info *
+                        </label>
+                        <textarea
+                          value={formData.moreInfo}
+                          onChange={(e) => setFormData({ ...formData, moreInfo: e.target.value })}
+                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none"
+                          rows={4}
+                          placeholder="Detailed description of the event..."
+                          required
+                        />
+                      </div>
+                    </StaggerItem>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Venue *
-                </label>
-                <input
-                  type="text"
-                  value={formData.venue}
-                  onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
-                  required
-                />
-              </div>
+                    <StaggerItem>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Registration URL *
+                        </label>
+                        <Input
+                          type="url"
+                          value={formData.registerUrl}
+                          onChange={(e) => setFormData({ ...formData, registerUrl: e.target.value })}
+                          placeholder="https://..."
+                          required
+                        />
+                      </div>
+                    </StaggerItem>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Start Date & Time *
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={formData.startTimestamp}
-                    onChange={(e) => setFormData({ ...formData, startTimestamp: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
-                    required
-                  />
-                </div>
+                    <StaggerItem>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                          Venue *
+                        </label>
+                        <Input
+                          type="text"
+                          value={formData.venue}
+                          onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
+                          placeholder="Event location"
+                          required
+                        />
+                      </div>
+                    </StaggerItem>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    End Date & Time *
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={formData.endTimestamp}
-                    onChange={(e) => setFormData({ ...formData, endTimestamp: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
-                    required
-                  />
-                </div>
-              </div>
+                    <StaggerItem>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Start Date & Time *
+                          </label>
+                          <Input
+                            type="datetime-local"
+                            value={formData.startTimestamp}
+                            onChange={(e) => setFormData({ ...formData, startTimestamp: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            End Date & Time *
+                          </label>
+                          <Input
+                            type="datetime-local"
+                            value={formData.endTimestamp}
+                            onChange={(e) => setFormData({ ...formData, endTimestamp: e.target.value })}
+                            required
+                          />
+                        </div>
+                      </div>
+                    </StaggerItem>
 
-              {error && (
-                <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm">
-                  {error}
-                </div>
-              )}
+                    {error && (
+                      <StaggerItem>
+                        <Alert variant="destructive">
+                          {error}
+                        </Alert>
+                      </StaggerItem>
+                    )}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 disabled:opacity-50"
-              >
-                {submitting ? 'Creating...' : 'Create Event'}
-              </button>
-            </form>
-          </div>
+                    <StaggerItem>
+                      <LoadingOverlay isLoading={submitting} text="Creating event...">
+                        <Button
+                          type="submit"
+                          disabled={submitting}
+                          size="lg"
+                          className="w-full btn-hover-lift"
+                        >
+                          {submitting ? (
+                            <div className="flex items-center space-x-2">
+                              <LoadingSpinner size="sm" color="white" />
+                              <span>Creating...</span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center space-x-2">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                              </svg>
+                              <span>Create Event</span>
+                            </div>
+                          )}
+                        </Button>
+                      </LoadingOverlay>
+                    </StaggerItem>
+                  </StaggerContainer>
+                </form>
+              </Card>
+            </div>
+          </FadeIn>
         )
       
       case 'analytics':
         return (
-          <div className="max-w-7xl mx-auto space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Event Analytics</h2>
-            
-            {loadingEvents ? (
-              <div className="space-y-4">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <Skeleton className="h-6 w-48 mb-2" />
-                        <Skeleton className="h-4 w-32" />
-                      </div>
-                      <Skeleton className="h-6 w-24 rounded-full" />
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
-                      <Skeleton className="h-20 w-full" />
-                      <Skeleton className="h-20 w-full" />
-                      <Skeleton className="h-20 w-full" />
-                      <Skeleton className="h-20 w-full" />
-                    </div>
-                    <Skeleton className="h-10 w-full mt-4" />
-                    <div className="mt-4 space-y-2">
-                      <Skeleton className="h-4 w-40" />
-                      <Skeleton className="h-4 w-56" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : events.length === 0 ? (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
-                <p className="text-gray-600 dark:text-gray-300">No events created yet. Create your first event!</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {events.map((event) => (
-                  <div key={event.id} className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{event.name}</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">{event.subheading}</p>
-                      </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        event.verified 
-                          ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-                          : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300'
-                      }`}>
-                        {event.verified ? 'Verified' : 'Pending Verification'}
-                      </span>
-                    </div>
-                    
-                    {event.verified && (
-                      <>
+          <FadeIn>
+            <div className="max-w-7xl mx-auto space-y-6">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="text-center mb-8"
+              >
+                <h2 className="text-2xl font-bold gradient-text mb-2">Event Analytics</h2>
+                <p className="text-gray-600 dark:text-gray-400">Track your event performance and engagement</p>
+              </motion.div>
+              
+              {loadingEvents ? (
+                <StaggerContainer>
+                  {[...Array(3)].map((_, i) => (
+                    <StaggerItem key={i}>
+                      <Card className="p-6">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="space-y-2">
+                            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-48"></div>
+                            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-32"></div>
+                          </div>
+                          <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse w-24"></div>
+                        </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
-                          <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Enrollments</p>
-                            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                              {event._count?.enrollments || 0}
-                            </p>
+                          {[...Array(4)].map((_, j) => (
+                            <div key={j} className="h-20 bg-gray-200 dark:bg-gray-700 rounded-lg animate-pulse"></div>
+                          ))}
+                        </div>
+                        <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg animate-pulse mt-4"></div>
+                        <div className="mt-4 space-y-2">
+                          <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-40"></div>
+                          <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-56"></div>
+                        </div>
+                      </Card>
+                    </StaggerItem>
+                  ))}
+                </StaggerContainer>
+              ) : events.length === 0 ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  <Card className="p-8 text-center">
+                    <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center">
+                      <svg className="w-8 h-8 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Events Yet</h3>
+                    <p className="text-gray-600 dark:text-gray-400 mb-4">Create your first event to start tracking analytics!</p>
+                    <Button 
+                      onClick={() => setActiveTab('create')}
+                      className="btn-hover-lift"
+                    >
+                      Create Event
+                    </Button>
+                  </Card>
+                </motion.div>
+              ) : (
+                <StaggerContainer>
+                  {events.map((event, index) => (
+                    <StaggerItem key={event.id}>
+                      <Card className="p-6 card-hover">
+                        <div className="flex items-start justify-between mb-4">
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{event.name}</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">{event.subheading}</p>
                           </div>
-                          <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Attendance</p>
-                            <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                              {event._count?.attendances || 0}
-                            </p>
-                            <p className="text-xs text-green-600 dark:text-green-400 mt-1">
-                              {event._count?.enrollments > 0 
-                                ? `${((event._count.attendances / event._count.enrollments) * 100).toFixed(0)}%`
-                                : '0%'
-                              }
-                            </p>
-                          </div>
-                          <div className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg">
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Not Interested</p>
-                            <p className="text-2xl font-bold text-red-600 dark:text-red-400">
-                              {event._count?.disinterests || 0}
-                            </p>
-                          </div>
-                          <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg">
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Avg Rating</p>
-                            <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-                              {event.avgRating ? event.avgRating.toFixed(1) : 'N/A'}
-                            </p>
-                          </div>
+                          <Badge 
+                            variant={event.verified ? "default" : "secondary"}
+                            className={event.verified ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"}
+                          >
+                            {event.verified ? 'Verified' : 'Pending Verification'}
+                          </Badge>
                         </div>
                         
-                        <button
-                          onClick={() => {
-                            setSelectedEvent(event)
-                            setTimeout(() => setIsAnalyticsSheetOpen(true), 10)
-                          }}
-                          className="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
-                        >
-                          View Detailed Analytics
-                        </button>
-                      </>
-                    )}
-                    
-                    <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                      <p>Venue: {event.venue}</p>
-                      <p>Start: {new Date(event.startTimestamp).toLocaleString()}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                        {event.verified && (
+                          <>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
+                              <motion.div 
+                                className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg"
+                                whileHover={{ scale: 1.02 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <p className="text-sm text-gray-600 dark:text-gray-400">Enrollments</p>
+                                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                                  {event._count?.enrollments || 0}
+                                </p>
+                              </motion.div>
+                              <motion.div 
+                                className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg"
+                                whileHover={{ scale: 1.02 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <p className="text-sm text-gray-600 dark:text-gray-400">Attendance</p>
+                                <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                                  {event._count?.attendances || 0}
+                                </p>
+                                <p className="text-xs text-green-600 dark:text-green-400 mt-1">
+                                  {event._count?.enrollments > 0 
+                                    ? `${((event._count.attendances / event._count.enrollments) * 100).toFixed(0)}%`
+                                    : '0%'
+                                  }
+                                </p>
+                              </motion.div>
+                              <motion.div 
+                                className="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg"
+                                whileHover={{ scale: 1.02 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <p className="text-sm text-gray-600 dark:text-gray-400">Not Interested</p>
+                                <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                                  {event._count?.disinterests || 0}
+                                </p>
+                              </motion.div>
+                              <motion.div 
+                                className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg"
+                                whileHover={{ scale: 1.02 }}
+                                transition={{ duration: 0.2 }}
+                              >
+                                <p className="text-sm text-gray-600 dark:text-gray-400">Avg Rating</p>
+                                <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
+                                  {event.avgRating ? event.avgRating.toFixed(1) : 'N/A'}
+                                </p>
+                              </motion.div>
+                            </div>
+                            
+                            <Button
+                              onClick={() => {
+                                setSelectedEvent(event)
+                                setTimeout(() => setIsAnalyticsSheetOpen(true), 10)
+                              }}
+                              className="mt-4 w-full btn-hover-lift"
+                              variant="outline"
+                            >
+                              <div className="flex items-center space-x-2">
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                </svg>
+                                <span>View Detailed Analytics</span>
+                              </div>
+                            </Button>
+                          </>
+                        )}
+                        
+                        <div className="mt-4 text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                          <p><span className="font-medium">Venue:</span> {event.venue}</p>
+                          <p><span className="font-medium">Start:</span> {new Date(event.startTimestamp).toLocaleString()}</p>
+                        </div>
+                      </Card>
+                    </StaggerItem>
+                  ))}
+                </StaggerContainer>
+              )}
+            </div>
+          </FadeIn>
         )
       
       case 'more':
