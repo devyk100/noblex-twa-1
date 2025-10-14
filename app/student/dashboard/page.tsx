@@ -6,6 +6,7 @@ import { signOut } from 'next-auth/react'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { TinderCard } from '@/components/tinder-card'
 import EventDetailSheet from '@/components/event-detail-sheet'
+import { Skeleton } from '@/components/ui/skeleton'
 
 type Tab = 'home' | 'buzz' | 'profile'
 type BuzzView = 'cards' | 'list' | 'calendar'
@@ -172,8 +173,16 @@ export default function StudentDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-gray-900 dark:text-white">Loading...</div>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <Skeleton className="h-10 w-48" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-32 w-full" />
+        </div>
       </div>
     )
   }
@@ -246,8 +255,19 @@ export default function StudentDashboard() {
               {buzzView === 'cards' && (
                 <div className="max-w-md mx-auto">
                   {loadingEvents ? (
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
-                      <p className="text-gray-600 dark:text-gray-300">Loading events...</p>
+                    <div className="relative h-[600px] overflow-hidden rounded-2xl shadow-xl">
+                      <Skeleton className="w-full h-64" />
+                      <div className="p-6 space-y-4">
+                        <Skeleton className="h-8 w-3/4" />
+                        <Skeleton className="h-5 w-1/2" />
+                        <div className="flex items-center gap-3">
+                          <Skeleton className="h-4 w-24" />
+                          <Skeleton className="h-4 w-20" />
+                          <Skeleton className="h-4 w-28" />
+                        </div>
+                        <Skeleton className="h-16 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                      </div>
                     </div>
                   ) : events.length === 0 ? (
                     <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
@@ -386,8 +406,27 @@ export default function StudentDashboard() {
               {buzzView === 'list' && (
                 <div className="max-w-4xl mx-auto">
                   {loadingEvents ? (
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
-                      <p className="text-gray-600 dark:text-gray-300">Loading events...</p>
+                    <div className="space-y-3">
+                      {[...Array(3)].map((_, i) => (
+                        <div key={i} className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+                          <div className="flex gap-3">
+                            <Skeleton className="w-12 h-12 rounded-lg" />
+                            <div className="flex-1 min-w-0 space-y-2">
+                              <Skeleton className="h-6 w-3/4" />
+                              <Skeleton className="h-4 w-1/2" />
+                              <Skeleton className="h-4 w-full" />
+                            </div>
+                            <div className="flex items-start gap-2 flex-shrink-0">
+                              <Skeleton className="w-10 h-10 rounded-full" />
+                              <Skeleton className="w-10 h-10 rounded-full" />
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 mt-2 ml-15 space-y-2">
+                            <Skeleton className="h-4 w-40" />
+                            <Skeleton className="h-4 w-56" />
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   ) : events.length === 0 ? (
                     <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
@@ -935,8 +974,79 @@ export default function StudentDashboard() {
         return (
           <div className="max-w-3xl mx-auto px-4 py-8">
             {!studentProfile ? (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
-                <p className="text-gray-600 dark:text-gray-300">Loading profile...</p>
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+                <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-8 text-center">
+                  <Skeleton className="w-32 h-32 rounded-full mx-auto border-4 border-white shadow-lg" />
+                  <Skeleton className="h-8 w-48 mx-auto mt-4" />
+                  <Skeleton className="h-4 w-32 mx-auto mt-1" />
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                    <Skeleton className="w-6 h-6 rounded-full" />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <Skeleton className="h-3 w-24" />
+                      <Skeleton className="h-4 w-full" />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                    <Skeleton className="w-6 h-6 rounded-full" />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <Skeleton className="h-3 w-24" />
+                      <Skeleton className="h-4 w-full" />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                    <Skeleton className="w-6 h-6 rounded-full" />
+                    <div className="flex-1 space-y-1">
+                      <Skeleton className="h-3 w-24" />
+                      <Skeleton className="h-4 w-20" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                      <Skeleton className="w-6 h-6 rounded-full" />
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-4 w-full" />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                      <Skeleton className="w-6 h-6 rounded-full" />
+                      <div className="flex-1 space-y-1">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-4 w-20" />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                      <Skeleton className="w-6 h-6 rounded-full" />
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-4 w-full" />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                      <Skeleton className="w-6 h-6 rounded-full" />
+                      <div className="flex-1 space-y-1">
+                        <Skeleton className="h-3 w-20" />
+                        <Skeleton className="h-4 w-20" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                    <Skeleton className="w-6 h-6 rounded-full" />
+                    <div className="flex-1 space-y-1">
+                      <Skeleton className="h-3 w-24" />
+                      <Skeleton className="h-4 w-32" />
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                    <Skeleton className="w-6 h-6 rounded-full" />
+                    <div className="flex-1 space-y-1">
+                      <Skeleton className="h-3 w-24" />
+                      <Skeleton className="h-4 w-full" />
+                    </div>
+                  </div>
+                </div>
               </div>
             ) : (
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">

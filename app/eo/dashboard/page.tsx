@@ -6,6 +6,7 @@ import { signOut } from 'next-auth/react'
 import { toast } from 'sonner'
 import { ThemeToggle } from '@/components/theme-toggle'
 import AnalyticsDetailSheet from '@/components/analytics-detail-sheet'
+import { Skeleton } from '@/components/ui/skeleton'
 
 type Tab = 'create' | 'analytics' | 'more'
 
@@ -202,8 +203,17 @@ export default function EODashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-gray-900 dark:text-white">Loading...</div>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <Skeleton className="h-10 w-48" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-32 w-full" />
+        </div>
       </div>
     )
   }
@@ -364,8 +374,29 @@ export default function EODashboard() {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Event Analytics</h2>
             
             {loadingEvents ? (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
-                <p className="text-gray-600 dark:text-gray-300">Loading events...</p>
+              <div className="space-y-4">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <Skeleton className="h-6 w-48 mb-2" />
+                        <Skeleton className="h-4 w-32" />
+                      </div>
+                      <Skeleton className="h-6 w-24 rounded-full" />
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
+                      <Skeleton className="h-20 w-full" />
+                      <Skeleton className="h-20 w-full" />
+                      <Skeleton className="h-20 w-full" />
+                      <Skeleton className="h-20 w-full" />
+                    </div>
+                    <Skeleton className="h-10 w-full mt-4" />
+                    <div className="mt-4 space-y-2">
+                      <Skeleton className="h-4 w-40" />
+                      <Skeleton className="h-4 w-56" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : events.length === 0 ? (
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
@@ -453,8 +484,17 @@ export default function EODashboard() {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Profile Settings</h2>
             
             {!eoProfile ? (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
-                <p className="text-gray-600 dark:text-gray-300">Loading profile...</p>
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 space-y-4">
+                <div className="flex items-center gap-4">
+                  <Skeleton className="h-20 w-20 rounded-full" />
+                  <div>
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                </div>
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
               </div>
             ) : !editMode ? (
               <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
