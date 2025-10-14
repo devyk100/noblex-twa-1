@@ -3,10 +3,16 @@
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { signOut } from 'next-auth/react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { TinderCard } from '@/components/tinder-card'
 import EventDetailSheet from '@/components/event-detail-sheet'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { LoadingSpinner, LoadingDots } from '@/components/ui/loading'
+import { FadeIn, SlideIn, StaggerContainer, StaggerItem } from '@/components/ui/page-transitions'
 
 type Tab = 'home' | 'buzz' | 'profile'
 type BuzzView = 'cards' | 'list' | 'calendar'
@@ -173,16 +179,37 @@ export default function StudentDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <Skeleton className="h-10 w-48" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-          </div>
-          <Skeleton className="h-64 w-full" />
-          <Skeleton className="h-32 w-full" />
-        </div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col items-center space-y-6"
+        >
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+          >
+            <LoadingSpinner size="xl" color="primary" />
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="flex flex-col items-center space-y-2"
+          >
+            <LoadingDots size="lg" color="primary" />
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="text-gray-600 dark:text-gray-300 text-sm font-medium"
+            >
+              Loading your dashboard...
+            </motion.p>
+          </motion.div>
+        </motion.div>
       </div>
     )
   }
@@ -202,56 +229,150 @@ export default function StudentDashboard() {
       case 'buzz':
         return (
           <div className="h-full">
-            {/* Buzz Header with View Switcher */}
-            <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
+            {/* Enhanced Buzz Header */}
+            <motion.div 
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="fixed top-0 left-0 right-0 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-800 dark:to-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-4 z-40"
+            >
               <div className="max-w-7xl mx-auto flex justify-between items-center">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Noblex</h2>
-                <div className="flex gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
-                  <button
+                {/* Enhanced Noblex Logo */}
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                  className="flex items-center"
+                >
+                  <h2 className="text-xl font-bold gradient-text">Noblex</h2>
+                </motion.div>
+
+                {/* Mobile-First View Switcher */}
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="flex bg-gray-200 dark:bg-gray-600 rounded-xl p-0.5 shadow-inner"
+                >
+                  <motion.button
                     onClick={() => setBuzzView('cards')}
-                    className={`p-2 rounded ${
+                    className={`relative flex items-center justify-center px-2 py-1.5 rounded-lg transition-all duration-200 ${
                       buzzView === 'cards'
-                        ? 'bg-white dark:bg-gray-600 text-indigo-600 dark:text-indigo-400'
-                        : 'text-gray-600 dark:text-gray-400'
+                        ? 'text-blue-600 dark:text-blue-400'
+                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
                     }`}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     title="Card View"
                   >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                  </button>
-                  <button
+                    {/* Active Background */}
+                    {buzzView === 'cards' && (
+                      <motion.div
+                        layoutId="activeSegment"
+                        className="absolute inset-0 bg-white dark:bg-gray-800 rounded-lg shadow-sm"
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                      />
+                    )}
+                    
+                    {/* Ripple Effect */}
+                    <motion.div
+                      className="absolute inset-0 bg-blue-200 dark:bg-blue-800 rounded-lg opacity-0"
+                      whileTap={{
+                        scale: [0, 1],
+                        opacity: [0, 0.2, 0],
+                      }}
+                      transition={{ duration: 0.3 }}
+                    />
+                    
+                    <div className="relative z-10 flex items-center space-x-1">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                      </svg>
+                      <span className="text-xs font-medium">Cards</span>
+                    </div>
+                  </motion.button>
+                  
+                  <motion.button
                     onClick={() => setBuzzView('list')}
-                    className={`p-2 rounded ${
+                    className={`relative flex items-center justify-center px-2 py-1.5 rounded-lg transition-all duration-200 ${
                       buzzView === 'list'
-                        ? 'bg-white dark:bg-gray-600 text-indigo-600 dark:text-indigo-400'
-                        : 'text-gray-600 dark:text-gray-400'
+                        ? 'text-blue-600 dark:text-blue-400'
+                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
                     }`}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     title="List View"
                   >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                  </button>
-                  <button
+                    {/* Active Background */}
+                    {buzzView === 'list' && (
+                      <motion.div
+                        layoutId="activeSegment"
+                        className="absolute inset-0 bg-white dark:bg-gray-800 rounded-lg shadow-sm"
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                      />
+                    )}
+                    
+                    {/* Ripple Effect */}
+                    <motion.div
+                      className="absolute inset-0 bg-blue-200 dark:bg-blue-800 rounded-lg opacity-0"
+                      whileTap={{
+                        scale: [0, 1],
+                        opacity: [0, 0.2, 0],
+                      }}
+                      transition={{ duration: 0.3 }}
+                    />
+                    
+                    <div className="relative z-10 flex items-center space-x-1">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                      </svg>
+                      <span className="text-xs font-medium">List</span>
+                    </div>
+                  </motion.button>
+                  
+                  <motion.button
                     onClick={() => setBuzzView('calendar')}
-                    className={`p-2 rounded ${
+                    className={`relative flex items-center justify-center px-2 py-1.5 rounded-lg transition-all duration-200 ${
                       buzzView === 'calendar'
-                        ? 'bg-white dark:bg-gray-600 text-indigo-600 dark:text-indigo-400'
-                        : 'text-gray-600 dark:text-gray-400'
+                        ? 'text-blue-600 dark:text-blue-400'
+                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
                     }`}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     title="Calendar View"
                   >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                  </button>
-                </div>
+                    {/* Active Background */}
+                    {buzzView === 'calendar' && (
+                      <motion.div
+                        layoutId="activeSegment"
+                        className="absolute inset-0 bg-white dark:bg-gray-800 rounded-lg shadow-sm"
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                      />
+                    )}
+                    
+                    {/* Ripple Effect */}
+                    <motion.div
+                      className="absolute inset-0 bg-blue-200 dark:bg-blue-800 rounded-lg opacity-0"
+                      whileTap={{
+                        scale: [0, 1],
+                        opacity: [0, 0.2, 0],
+                      }}
+                      transition={{ duration: 0.3 }}
+                    />
+                    
+                    <div className="relative z-10 flex items-center space-x-1">
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <span className="text-xs font-medium">Cal</span>
+                    </div>
+                  </motion.button>
+                </motion.div>
               </div>
-            </div>
+            </motion.div>
 
             {/* Buzz Content */}
-            <div className="p-4">
+            <div className="p-4 pt-24">
               {buzzView === 'cards' && (
                 <div className="max-w-md mx-auto">
                   {loadingEvents ? (
@@ -1211,80 +1332,194 @@ export default function StudentDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-20">
-      {/* Header - Only show on non-buzz tabs */}
+      {/* Enhanced Header - Only show on non-buzz tabs */}
       {activeTab !== 'buzz' && (
-        <div className="bg-white dark:bg-gray-800 shadow-sm">
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="fixed top-0 left-0 right-0 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-800 dark:to-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700 z-40"
+        >
           <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Noblex</h1>
-            <div className="flex gap-2">
+            {/* Enhanced Noblex Logo */}
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+              className="flex items-center"
+            >
+              <h1 className="text-xl font-bold gradient-text">Noblex</h1>
+            </motion.div>
+            
+            {/* Enhanced Action Buttons */}
+            <motion.div 
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 }}
+              className="flex gap-2"
+            >
               <ThemeToggle />
-              <button
+              <motion.button
                 onClick={() => signOut({ callbackUrl: '/' })}
-                className="p-2 rounded-lg bg-red-100 dark:bg-red-900 hover:bg-red-200 dark:hover:bg-red-800 text-red-600 dark:text-red-300 transition-colors"
+                className="p-2.5 rounded-xl bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg transition-all duration-200"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 title="Sign Out"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
-              </button>
-            </div>
+              </motion.button>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* Tab Content */}
-      <div className={activeTab === 'buzz' ? 'h-[calc(100vh-4rem)]' : ''}>
+      <div className={activeTab === 'buzz' ? 'h-[calc(100vh-4rem)] pt-20' : 'pt-20'}>
         {renderTabContent()}
       </div>
 
-      {/* Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex justify-around py-3">
-            <button 
+      {/* Enhanced Bottom Navigation - Native Android Style */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shadow-2xl z-50"
+      >
+        <div className="max-w-7xl mx-auto px-2">
+          <div className="flex justify-around py-2">
+            <motion.button 
               onClick={() => setActiveTab('home')}
-              className={`flex flex-col items-center ${
+              className={`relative flex flex-col items-center px-4 py-2 rounded-lg transition-all duration-200 ${
                 activeTab === 'home'
-                  ? 'text-blue-600 dark:text-blue-400'
-                  : 'text-gray-400 dark:text-gray-500'
+                  ? 'bg-blue-50 dark:bg-blue-900/20'
+                  : 'hover:bg-gray-50 dark:hover:bg-gray-700'
               }`}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-              </svg>
-              <span className="text-xs mt-1">Home</span>
-            </button>
+              {/* Active Background */}
+              {activeTab === 'home' && (
+                <motion.div
+                  layoutId="activeTabBg"
+                  className="absolute inset-0 bg-blue-50 dark:bg-blue-900/20 rounded-lg"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                />
+              )}
+              
+              {/* Ripple Effect */}
+              <motion.div
+                className="absolute inset-0 bg-blue-200 dark:bg-blue-800 rounded-lg opacity-0"
+                whileTap={{
+                  scale: [0, 1],
+                  opacity: [0, 0.2, 0],
+                }}
+                transition={{ duration: 0.3 }}
+              />
+              
+              <motion.div
+                className="relative z-10 flex flex-col items-center"
+                animate={{ 
+                  scale: activeTab === 'home' ? 1.05 : 1,
+                }}
+                transition={{ duration: 0.2 }}
+              >
+                <svg className={`w-5 h-5 mb-1 ${activeTab === 'home' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span className={`text-xs font-medium ${activeTab === 'home' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`}>Home</span>
+              </motion.div>
+            </motion.button>
             
-            <button 
+            <motion.button 
               onClick={() => setActiveTab('buzz')}
-              className={`flex flex-col items-center ${
+              className={`relative flex flex-col items-center px-4 py-2 rounded-lg transition-all duration-200 ${
                 activeTab === 'buzz'
-                  ? 'text-blue-600 dark:text-blue-400'
-                  : 'text-gray-400 dark:text-gray-500'
+                  ? 'bg-blue-50 dark:bg-blue-900/20'
+                  : 'hover:bg-gray-50 dark:hover:bg-gray-700'
               }`}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-              <span className="text-xs mt-1">Buzz</span>
-            </button>
+              {/* Active Background */}
+              {activeTab === 'buzz' && (
+                <motion.div
+                  layoutId="activeTabBg"
+                  className="absolute inset-0 bg-blue-50 dark:bg-blue-900/20 rounded-lg"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                />
+              )}
+              
+              {/* Ripple Effect */}
+              <motion.div
+                className="absolute inset-0 bg-blue-200 dark:bg-blue-800 rounded-lg opacity-0"
+                whileTap={{
+                  scale: [0, 1],
+                  opacity: [0, 0.2, 0],
+                }}
+                transition={{ duration: 0.3 }}
+              />
+              
+              <motion.div
+                className="relative z-10 flex flex-col items-center"
+                animate={{ 
+                  scale: activeTab === 'buzz' ? 1.05 : 1,
+                }}
+                transition={{ duration: 0.2 }}
+              >
+                <svg className={`w-5 h-5 mb-1 ${activeTab === 'buzz' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <span className={`text-xs font-medium ${activeTab === 'buzz' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`}>Buzz</span>
+              </motion.div>
+            </motion.button>
             
-            <button 
+            <motion.button 
               onClick={() => setActiveTab('profile')}
-              className={`flex flex-col items-center ${
+              className={`relative flex flex-col items-center px-4 py-2 rounded-lg transition-all duration-200 ${
                 activeTab === 'profile'
-                  ? 'text-blue-600 dark:text-blue-400'
-                  : 'text-gray-400 dark:text-gray-500'
+                  ? 'bg-blue-50 dark:bg-blue-900/20'
+                  : 'hover:bg-gray-50 dark:hover:bg-gray-700'
               }`}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-              <span className="text-xs mt-1">Profile</span>
-            </button>
+              {/* Active Background */}
+              {activeTab === 'profile' && (
+                <motion.div
+                  layoutId="activeTabBg"
+                  className="absolute inset-0 bg-blue-50 dark:bg-blue-900/20 rounded-lg"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                />
+              )}
+              
+              {/* Ripple Effect */}
+              <motion.div
+                className="absolute inset-0 bg-blue-200 dark:bg-blue-800 rounded-lg opacity-0"
+                whileTap={{
+                  scale: [0, 1],
+                  opacity: [0, 0.2, 0],
+                }}
+                transition={{ duration: 0.3 }}
+              />
+              
+              <motion.div
+                className="relative z-10 flex flex-col items-center"
+                animate={{ 
+                  scale: activeTab === 'profile' ? 1.05 : 1,
+                }}
+                transition={{ duration: 0.2 }}
+              >
+                <svg className={`w-5 h-5 mb-1 ${activeTab === 'profile' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span className={`text-xs font-medium ${activeTab === 'profile' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`}>Profile</span>
+              </motion.div>
+            </motion.button>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Event Detail Sheet */}
       {selectedEvent && (
