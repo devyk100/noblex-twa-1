@@ -14,6 +14,7 @@ import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { LoadingSpinner, LoadingDots, LoadingOverlay } from '@/components/ui/loading'
 import { FadeIn, SlideIn, StaggerContainer, StaggerItem } from '@/components/ui/page-transitions'
+import ImageCropper from '@/components/image-cropper'
 
 type Tab = 'create' | 'analytics' | 'more'
 
@@ -46,6 +47,12 @@ export default function EODashboard() {
   const [updatingProfile, setUpdatingProfile] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<any | null>(null)
   const [isAnalyticsSheetOpen, setIsAnalyticsSheetOpen] = useState(false)
+  
+  // Image cropping states
+  const [showBannerCropper, setShowBannerCropper] = useState(false)
+  const [showProfileCropper, setShowProfileCropper] = useState(false)
+  const [bannerImageToCrop, setBannerImageToCrop] = useState<string>('')
+  const [profileImageToCrop, setProfileImageToCrop] = useState<string>('')
 
   useEffect(() => {
     async function checkAccess() {
@@ -125,7 +132,13 @@ export default function EODashboard() {
 
   const handleProfilePicChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setNewProfilePic(e.target.files[0])
+      const file = e.target.files[0]
+      const reader = new FileReader()
+      reader.onload = () => {
+        setProfileImageToCrop(reader.result as string)
+        setShowProfileCropper(true)
+      }
+      reader.readAsDataURL(file)
     }
   }
 
@@ -165,8 +178,28 @@ export default function EODashboard() {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setBannerImg(e.target.files[0])
+      const file = e.target.files[0]
+      const reader = new FileReader()
+      reader.onload = () => {
+        setBannerImageToCrop(reader.result as string)
+        setShowBannerCropper(true)
+      }
+      reader.readAsDataURL(file)
     }
+  }
+
+  const handleBannerCropComplete = (croppedBlob: Blob) => {
+    const file = new File([croppedBlob], 'banner.jpg', { type: 'image/jpeg' })
+    setBannerImg(file)
+    setShowBannerCropper(false)
+    setBannerImageToCrop('')
+  }
+
+  const handleProfileCropComplete = (croppedBlob: Blob) => {
+    const file = new File([croppedBlob], 'profile.jpg', { type: 'image/jpeg' })
+    setNewProfilePic(file)
+    setShowProfileCropper(false)
+    setProfileImageToCrop('')
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -985,6 +1018,31 @@ export default function EODashboard() {
           onClose={() => {
             setIsAnalyticsSheetOpen(false)
             setTimeout(() => setSelectedEvent(null), 300)
+          }}
+        />
+      )}
+
+      {/* Image Croppers */}
+      {showBannerCropper && (
+        <ImageCropper
+          image={bannerImageToCrop}
+          aspect={4/3} // 4:3 aspect ratio for event banners
+          onCropComplete={handleBannerCropComplete}
+          onCancel={() => {
+            setShowBannerCropper(false)
+            setBannerImageToCrop('')
+          }}
+        />
+      )}
+
+      {showProfileCropper && (
+        <ImageCropper
+          image={profileImageToCrop}
+          aspect={1} // 1:1 aspect ratio for profile pictures
+          onCropComplete={handleProfileCropComplete}
+          onCancel={() => {
+            setShowProfileCropper(false)
+            setProfileImageToCrop('')
           }}
         />
       )}
